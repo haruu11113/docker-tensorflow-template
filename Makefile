@@ -41,6 +41,18 @@ run:
 run-bg:
 	@test -n "$$CMD" || { echo 'CMD を指定する: make run-bg CMD="..."'; exit 2; }
 	docker compose exec -d -w /home/ec2-user/repo tf bash -lc "$$CMD"
+DIR ?= logs/tensorboard
+PORT ?= 8787
+.PHONY: tb tb-stop
+tb:
+	@if docker compose exec -T -w /home/ec2-user/repo tf bash -lc 'pgrep -f "[t]ensorboard.*--port $(PORT)" >/dev/null'; then \
+		echo "TensorBoard は port $(PORT) ですでに起動しています"; \
+	else \
+		docker compose exec -d -w /home/ec2-user/repo tf bash -lc 'tensorboard --logdir "$(DIR)" --port $(PORT) --bind_all' && \
+		echo "TensorBoard: http://<server>:$(PORT)"; \
+	fi
+tb-stop:
+	@docker compose exec -T -w /home/ec2-user/repo tf bash -lc 'if pkill -f "[t]ensorboard.*--port $(PORT)"; then echo "TensorBoard を port $(PORT) で停止しました"; else echo "port $(PORT) で動作中の TensorBoard はありません"; fi'
 ml:
 	docker compose exec tf mlflow server --host 0.0.0.0
 llm-up:

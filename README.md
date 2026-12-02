@@ -49,6 +49,17 @@ Default Password: codeserver
 - Git integration
 - File explorer
 
+## TensorBoard
+Start TensorBoard in the `tf` container with the default log directory (`logs/tensorboard`) and port (`8787`):
+
+```bash
+make tb
+make tb DIR=logs/tensorboard/CIFAR10-imbalanced/resnet32 PORT=8787
+make tb-stop PORT=8787
+```
+
+Port `8787` is exposed by Docker Compose. Other ports may not be accessible from outside the server unless they are also exposed.
+
 ## check gpu is recognized
 from tensorflow.python.client import device_lib
 device_lib.list_local_devices()
