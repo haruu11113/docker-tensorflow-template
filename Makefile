@@ -31,6 +31,16 @@ log-tf-watch:
 	docker compose logs --follow tf
 tf:
 	docker compose exec tf bash
+# コンテナの中で 1 行のコマンドを動かす（ssh 越しや Claude から使う。手で入るときは make tf）
+# 例: make run CMD='DRY=1 GPUS="0 1 2" python scripts/research_cifar10_imbalanced/launch.py P'
+# CMD に $ は書けない（make が展開する）
+run:
+	@test -n "$$CMD" || { echo 'CMD を指定する: make run CMD="..."'; exit 2; }
+	docker compose exec -T -w /home/ec2-user/repo tf bash -lc "$$CMD"
+# run と同じだが、起動してすぐ戻る。ssh を切っても止まらない
+run-bg:
+	@test -n "$$CMD" || { echo 'CMD を指定する: make run-bg CMD="..."'; exit 2; }
+	docker compose exec -d -w /home/ec2-user/repo tf bash -lc "$$CMD"
 ml:
 	docker compose exec tf mlflow server --host 0.0.0.0
 llm-up:
