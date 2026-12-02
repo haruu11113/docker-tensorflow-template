@@ -32,7 +32,7 @@ log-tf-watch:
 tf:
 	docker compose exec tf bash
 # コンテナの中で 1 行のコマンドを動かす（ssh 越しや Claude から使う。手で入るときは make tf）
-# 例: make run CMD='DRY=1 GPUS="0 1 2" python scripts/research_cifar10_imbalanced/launch.py P'
+# 例: make run CMD='DRY=1 GPUS="0 1 2" python scripts/launch.py P'
 # CMD に $ は書けない（make が展開する）
 run:
 	@test -n "$$CMD" || { echo 'CMD を指定する: make run CMD="..."'; exit 2; }
